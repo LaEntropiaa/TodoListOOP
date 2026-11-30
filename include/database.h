@@ -29,6 +29,7 @@ enum class DatabaseError {
     TaskAlreadyExists,
     FailedTaskUpdate,
     FailedTaskDelete,
+    FailedHashGeneration,
 };
 
 class Database {

@@ -1,12 +1,13 @@
 #include "database.h"
+#include "sodium/crypto_pwhash.h"
 #include "tarea.h"
 
-#include <bcrypt/BCrypt.hpp>
 #include <chrono>
 #include <cstring>
 #include <expected>
 #include <filesystem>
 #include <optional>
+#include <sodium.h>
 #include <sqlite3.h>
 #include <string>
 #include <system_error>
@@ -222,7 +223,9 @@ DatabaseError Database::login(const std::string &user,
         return DatabaseError::PasswordNotFound;
     }
 
-    if (BCrypt::validatePassword(password, hash.value())) {
+    if (crypto_pwhash_str_verify(hash->c_str(),
+                                 password.c_str(),
+                                 password.size()) == 0) {
         this->user = user_id.value();
         return DatabaseError::Ok;
     }
@@ -292,9 +295,18 @@ DatabaseError Database::create_user(const std::string &user,
         return DatabaseError::NotUniqueUserName;
     }
 
-    auto hash = BCrypt::generateHash(password, 14);
+    char hash[crypto_pwhash_STRBYTES];
 
-    auto rc = this->insert_password(hash, user_id.value());
+    if (crypto_pwhash_str(hash,
+                          password.c_str(),
+                          password.size(),
+                          crypto_pwhash_OPSLIMIT_INTERACTIVE,
+                          crypto_pwhash_OPSLIMIT_INTERACTIVE) != 0) {
+        // TODO destroy user so no conflict
+        return DatabaseError::FailedHashGeneration;
+    }
+
+    auto rc = this->insert_password(std::string(hash), user_id.value());
 
     if (rc != DatabaseError::Ok) {
         // TODO: destroy user so no conflict

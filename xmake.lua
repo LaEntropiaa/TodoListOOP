@@ -20,6 +20,5 @@ add_files("include/ui.h")
 add_includedirs("include")
 
 add_packages("sqlite3")
-add_packages("libbcrypt")
 add_packages("qt6widgets")
 add_packages("libsodium")

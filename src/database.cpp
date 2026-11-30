@@ -302,14 +302,14 @@ DatabaseError Database::create_user(const std::string &user,
                           password.size(),
                           crypto_pwhash_OPSLIMIT_INTERACTIVE,
                           crypto_pwhash_OPSLIMIT_INTERACTIVE) != 0) {
-        // TODO destroy user so no conflict
+        this->delete_user(user_id.value());
         return DatabaseError::FailedHashGeneration;
     }
 
     auto rc = this->insert_password(std::string(hash), user_id.value());
 
     if (rc != DatabaseError::Ok) {
-        // TODO: destroy user so no conflict
+        this->delete_user(user_id.value());
         return rc;
     }
 
@@ -600,6 +600,34 @@ DatabaseError Database::delete_task(Tarea tarea) {
 
     sqlite3_finalize(stmt);
 
+    return DatabaseError::Ok;
+}
+
+DatabaseError Database::delete_user(size_t user) {
+    sqlite3_stmt *stmt = nullptr;
+
+    const char *sql = "DELETE FROM users WHERE id = ?;";
+
+    int rc = sqlite3_prepare_v2(this->db, sql, -1, &stmt, nullptr);
+
+    if (rc != SQLITE_OK) {
+        return DatabaseError::FailedUserDelete;
+    }
+
+    sqlite3_bind_int(stmt, user, 1);
+
+    rc = sqlite3_step(stmt);
+    if (rc != SQLITE_DONE) {
+        sqlite3_finalize(stmt);
+        return DatabaseError::FailedUserDelete;
+    }
+
+    if (sqlite3_changes(this->db)) {
+        sqlite3_finalize(stmt);
+        return DatabaseError::FailedUserDelete;
+    }
+
+    sqlite3_finalize(stmt);
     return DatabaseError::Ok;
 }
 

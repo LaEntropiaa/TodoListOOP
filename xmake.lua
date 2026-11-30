@@ -6,7 +6,7 @@ set_languages("c++23")
 add_rules("mode.debug", "mode.release")
 
 add_requires("sqlite3")
-add_requires("libbcrypt")
+add_requires("libsodium 1.0.22")
 add_requires("qt6widgets")
 
 target("todo")
@@ -22,3 +22,4 @@ add_includedirs("include")
 add_packages("sqlite3")
 add_packages("libbcrypt")
 add_packages("qt6widgets")
+add_packages("libsodium")

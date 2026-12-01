@@ -301,7 +301,7 @@ DatabaseError Database::create_user(const std::string &user,
                           password.c_str(),
                           password.size(),
                           crypto_pwhash_OPSLIMIT_INTERACTIVE,
-                          crypto_pwhash_OPSLIMIT_INTERACTIVE) != 0) {
+                          crypto_pwhash_MEMLIMIT_INTERACTIVE) != 0) {
         this->delete_user(user_id.value());
         return DatabaseError::FailedHashGeneration;
     }

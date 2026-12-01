@@ -754,6 +754,22 @@ void MainWindow::showEditTaskDialog(int id) {
         return;
     }
 
+    if (delete_requested) {
+        const auto delete_result = db.delete_task(current.value());
+
+        if (delete_result != DatabaseError::Ok) {
+            QMessageBox::critical(this,
+                                  "Error al borrar",
+                                  errorMessage(delete_result));
+
+            return;
+        }
+
+        reloadTasks();
+
+        return;
+    }
+
     const QString title_text = title->text().trimmed();
 
     if (title_text.isEmpty()) {

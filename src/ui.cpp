@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "database.h"
 #include "qsizepolicy.h"
 
 #include <QApplication>
@@ -886,6 +887,12 @@ QString MainWindow::errorMessage(DatabaseError error) {
 
     case DatabaseError::FailedTaskDelete:
         return "No se pudo eliminar la tarea.";
+
+    case DatabaseError::FailedHashGeneration:
+        return "No se pudo generar el hash con la contraseña.";
+
+    case DatabaseError::FailedUserDelete:
+        return "No se pudo borrar el usuario.";
     }
 
     return "Ocurrió un error desconocido.";

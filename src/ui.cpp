@@ -711,6 +711,9 @@ void MainWindow::showEditTaskDialog(int id) {
     auto *buttons =
         new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
 
+    auto *delete_button =
+        buttons->addButton("Borrar tarea", QDialogButtonBox::ActionRole);
+
     layout->addWidget(new QLabel("Título"));
     layout->addWidget(title);
 

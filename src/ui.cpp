@@ -733,6 +733,23 @@ void MainWindow::showEditTaskDialog(int id) {
 
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
+    bool delete_requested = false;
+
+    connect(delete_button, &QPushButton::clicked, &dialog, [&]() {
+        const auto answer = QMessageBox::question(
+            &dialog,
+            "Borrar tarea",
+            "¿Seguro que quiere borrar esta tarea? "
+            "Esta acción es permanente y no se puede deshacer.",
+            QMessageBox::Yes | QMessageBox::No,
+            QMessageBox::No);
+
+        if (answer == QMessageBox::Yes) {
+            delete_requested = true;
+            dialog.accept();
+        }
+    });
+
     if (dialog.exec() != QDialog::Accepted) {
         return;
     }

@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "csv.h"
 #include "database.h"
 #include "qsizepolicy.h"
 
@@ -9,6 +10,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QFileDialog>
 #include <QFormLayout>
 #include <QFrame>
 #include <QIcon>
@@ -458,6 +460,8 @@ void MainWindow::setupTaskPage() {
             this,
             &MainWindow::deleteAccount);
 
+    connect(export_button, &QPushButton::clicked, this, &MainWindow::exportCsv);
+
     connect(inbox_list,
             &List::addRequested,
             this,
@@ -557,6 +561,43 @@ void MainWindow::deleteAccount() {
                              "Tu cuenta y todas tus tareas se borraron.");
 
     logout();
+}
+
+void MainWindow::exportCsv() {
+    QString path = QFileDialog::getSaveFileName(
+        this, "Exportar tareas", "tareas.csv", "CSV (*.csv)");
+
+    if (path.isEmpty()) {
+        return;
+    }
+
+    if (!path.endsWith(".csv", Qt::CaseInsensitive)) {
+        path += ".csv";
+    }
+
+    const auto tasks = db.get_tasks();
+
+    if (!tasks.has_value()) {
+        QMessageBox::critical(this, "Error", errorMessage(tasks.error()));
+
+        return;
+    }
+
+    const CsvError result =
+        export_csv(tasks.value(), path.toStdU16String());
+
+    if (result != CsvError::Ok) {
+        QMessageBox::critical(
+            this, "Error", "No se pudo guardar el archivo:\n" + path);
+
+        return;
+    }
+
+    QMessageBox::information(this,
+                             "Exportar",
+                             QString("Se exportaron %1 tareas a:\n%2")
+                                 .arg(tasks.value().size())
+                                 .arg(path));
 }
 
 void MainWindow::reloadTasks() {

@@ -93,6 +93,7 @@ class MainWindow : public QMainWindow {
     void createUser();
     void logout();
     void deleteAccount();
+    void exportCsv();
 
     void reloadTasks();
 

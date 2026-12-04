@@ -2,6 +2,7 @@
 
 #include "tarea.h"
 
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -18,5 +19,14 @@
 // La fecha se exporta como YYYY-MM-DD (hora local) y is_completed como
 // true/false.
 
+enum class CsvError {
+    Ok,
+    CantOpenFile,
+    WriteFailed,
+};
+
 std::string csv_header();
 std::string csv_row(const Tarea &tarea);
+
+CsvError export_csv(const std::vector<Tarea> &tareas,
+                    const std::filesystem::path &path);

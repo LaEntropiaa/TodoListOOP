@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <format>
+#include <fstream>
 
 // Pone el texto entre comillas y duplica las comillas que tenga adentro,
 // así las comas, saltos de línea y comillas no rompen el CSV (RFC 4180)
@@ -50,4 +51,26 @@ std::string csv_row(const Tarea &tarea) {
     row += tarea.get_is_completed() ? "true" : "false";
 
     return row;
+}
+
+CsvError export_csv(const std::vector<Tarea> &tareas,
+                    const std::filesystem::path &path) {
+    std::ofstream file(path, std::ios::binary);
+
+    if (!file.is_open()) {
+        return CsvError::CantOpenFile;
+    }
+
+    // RFC 4180 usa \r\n como fin de línea
+    file << csv_header() << "\r\n";
+
+    for (const auto &tarea : tareas) {
+        file << csv_row(tarea) << "\r\n";
+    }
+
+    if (!file.good()) {
+        return CsvError::WriteFailed;
+    }
+
+    return CsvError::Ok;
 }

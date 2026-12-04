@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QFormLayout>
 #include <QFrame>
+#include <QIcon>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -418,8 +419,17 @@ void MainWindow::setupTaskPage() {
     auto *delete_account_button = new QPushButton("Borrar cuenta");
     delete_account_button->setObjectName("delete-account-button");
 
+    auto *export_button = new QPushButton;
+    export_button->setObjectName("export-button");
+    export_button->setToolTip("Exportar tareas a CSV");
+    export_button->setIcon(QIcon::fromTheme("document-send"));
+    if (export_button->icon().isNull()) {
+        export_button->setText("⇪");
+    }
+
     header->addWidget(title);
     header->addStretch();
+    header->addWidget(export_button);
     header->addWidget(delete_account_button);
     header->addWidget(logout_button);
 

@@ -145,3 +145,14 @@ QLabel#task-date {
 #add-task:hover {
     background-color: #323238;
 }
+
+#delete-account-button {
+    padding: 7px 12px;
+    background-color: #302727;
+    border: 1px solid #503939;
+    color: #f0b4b4;
+}
+
+#delete-account-button:hover {
+    background-color: #503939;
+}

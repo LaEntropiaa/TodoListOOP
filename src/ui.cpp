@@ -415,8 +415,12 @@ void MainWindow::setupTaskPage() {
     auto *logout_button = new QPushButton("Cerrar sesión");
     logout_button->setObjectName("logout-button");
 
+    auto *delete_account_button = new QPushButton("Borrar cuenta");
+    delete_account_button->setObjectName("delete-account-button");
+
     header->addWidget(title);
     header->addStretch();
+    header->addWidget(delete_account_button);
     header->addWidget(logout_button);
 
     auto *lists = new QHBoxLayout;
@@ -438,6 +442,11 @@ void MainWindow::setupTaskPage() {
     pages->addWidget(task_page);
 
     connect(logout_button, &QPushButton::clicked, this, &MainWindow::logout);
+
+    connect(delete_account_button,
+            &QPushButton::clicked,
+            this,
+            &MainWindow::deleteAccount);
 
     connect(inbox_list,
             &List::addRequested,
@@ -469,6 +478,75 @@ void MainWindow::logout() {
     pages->setCurrentWidget(login_page);
     login_user->clear();
     login_password->clear();
+}
+
+void MainWindow::deleteAccount() {
+    QDialog dialog(this);
+
+    dialog.setWindowTitle("Borrar cuenta");
+    dialog.setModal(true);
+
+    auto *layout = new QVBoxLayout(&dialog);
+
+    auto *warning = new QLabel(
+        "Se borrarán tu usuario, tu contraseña y todas tus tareas. "
+        "Esta acción es permanente y no se puede deshacer.\n\n"
+        "Escribe tu contraseña para confirmar.");
+    warning->setWordWrap(true);
+
+    auto *password = new QLineEdit;
+    password->setPlaceholderText("Contraseña");
+    password->setEchoMode(QLineEdit::Password);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
+
+    auto *confirm_button =
+        buttons->addButton("Borrar mi cuenta", QDialogButtonBox::AcceptRole);
+    confirm_button->setObjectName("delete-account-button");
+
+    layout->addWidget(warning);
+    layout->addWidget(password);
+    layout->addWidget(buttons);
+
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+    password->setFocus();
+
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+
+    if (password->text().isEmpty()) {
+        QMessageBox::warning(this,
+                             "Borrar cuenta",
+                             "Debes escribir tu contraseña para borrar la "
+                             "cuenta.");
+
+        return;
+    }
+
+    const auto result = db.delete_account(password->text().toStdString());
+
+    if (result != DatabaseError::Ok) {
+        QMessageBox::critical(this,
+                              "Error al borrar la cuenta",
+                              errorMessage(result));
+
+        return;
+    }
+
+    inbox_list->clearTasks();
+    todo_list->clearTasks();
+    due_list->clearTasks();
+    completed_list->clearTasks();
+
+    QMessageBox::information(this,
+                             "Cuenta borrada",
+                             "Tu cuenta y todas tus tareas se borraron.");
+
+    logout();
 }
 
 void MainWindow::reloadTasks() {

@@ -631,6 +631,73 @@ DatabaseError Database::delete_user(size_t user) {
     return DatabaseError::Ok;
 }
 
+DatabaseError Database::delete_account(const std::string &password) {
+    if (!this->user.has_value()) {
+        return DatabaseError::NoUserLogged;
+    }
+
+    const int user_id = static_cast<int>(this->user.value());
+
+    // Confirm the password before deleting anything
+
+    auto hash = this->get_hash(user_id);
+
+    if (!hash.has_value()) {
+        return DatabaseError::PasswordNotFound;
+    }
+
+    if (crypto_pwhash_str_verify(hash->c_str(),
+                                 password.c_str(),
+                                 password.size()) != 0) {
+        return DatabaseError::IncorrectPassword;
+    }
+
+    // Delete tasks, password and user in one transaction:
+    // either everything is deleted or nothing is.
+
+    if (sqlite3_exec(this->db, "BEGIN;", nullptr, nullptr, nullptr) !=
+        SQLITE_OK) {
+        return DatabaseError::FailedUserDelete;
+    }
+
+    const char *queries[] = {
+        "DELETE FROM tasks WHERE user_id = ?;",
+        "DELETE FROM passwords WHERE user_id = ?;",
+        "DELETE FROM users WHERE id = ?;",
+    };
+
+    for (const char *sql : queries) {
+        sqlite3_stmt *stmt = nullptr;
+
+        if (sqlite3_prepare_v2(this->db, sql, -1, &stmt, nullptr) !=
+            SQLITE_OK) {
+            sqlite3_exec(this->db, "ROLLBACK;", nullptr, nullptr, nullptr);
+            return DatabaseError::FailedUserDelete;
+        }
+
+        sqlite3_bind_int(stmt, 1, user_id);
+
+        const int rc = sqlite3_step(stmt);
+
+        sqlite3_finalize(stmt);
+
+        if (rc != SQLITE_DONE) {
+            sqlite3_exec(this->db, "ROLLBACK;", nullptr, nullptr, nullptr);
+            return DatabaseError::FailedUserDelete;
+        }
+    }
+
+    if (sqlite3_exec(this->db, "COMMIT;", nullptr, nullptr, nullptr) !=
+        SQLITE_OK) {
+        sqlite3_exec(this->db, "ROLLBACK;", nullptr, nullptr, nullptr);
+        return DatabaseError::FailedUserDelete;
+    }
+
+    this->user = std::nullopt;
+
+    return DatabaseError::Ok;
+}
+
 void Database::close() {
     sqlite3_close(this->db);
 }

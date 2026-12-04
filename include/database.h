@@ -60,5 +60,6 @@ class Database {
     DatabaseError update_task(const std::string &title, Tarea new_tarea);
     DatabaseError delete_task(Tarea tarea);
     DatabaseError delete_user(size_t user);
+    DatabaseError delete_account(const std::string &password);
     void close();
 };

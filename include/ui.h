@@ -92,6 +92,7 @@ class MainWindow : public QMainWindow {
     void login();
     void createUser();
     void logout();
+    void deleteAccount();
 
     void reloadTasks();
 
